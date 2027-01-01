@@ -1,0 +1,47 @@
+# Python / Node 依赖与虚拟环境
+.venv/
+.wan/
+.venv*/
+node_modules/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# 模型权重与下载缓存（体积巨大，由脚本按需下载/转换）
+models/
+.runtime/
+.test-comfy/
+*.safetensors
+*.gguf
+*.ckpt
+*.pth
+*.pt
+*.whl
+
+# 运行时数据与推理输出（任务记录、首帧、视频等本机业务数据）
+data/
+save/
+
+# 日志与临时文件
+*.log
+*.tmp
+*.temp
+*.incoming
+*.pid
+
+# 本地验证/截图产物
+verify/
+工作台预览.png
+
+# IDE / 系统文件
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# 本地环境与密钥
+.env
+.env.*
+*.pem

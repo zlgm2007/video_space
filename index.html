@@ -1,0 +1,238 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>映湾 · 本地视频工作台</title><link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}body{background:#101115;color:#f2f3f5;font:14px -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;margin:0;--line:#32343d;--muted:#a1a5b1;--mint:#95edcd}
+header,section,.row,.bar,.tabs,article{display:flex;align-items:center;gap:12px}header{height:72px;border-bottom:1px solid var(--line);padding:0 4%;gap:20px}b{font-size:19px}small,.muted,label{color:var(--muted);font-size:13px}header small{border-left:1px solid #43454b;padding-left:20px}button,select,input,textarea,a{color:inherit;font:inherit;background:#23252c;border:1px solid var(--line);border-radius:9px;padding:11px;cursor:pointer;text-decoration:none}button:hover,a:hover{border-color:var(--mint);color:var(--mint)}button:disabled{opacity:.55;cursor:wait}select,input,textarea{width:100%;min-width:0;background:#13151a}textarea,input{cursor:text}textarea{resize:vertical;line-height:1.65;padding:13px}input:focus,textarea:focus{outline:1px solid var(--mint)}main{width:min(92%,1420px);margin:30px auto}section{align-items:flex-start;gap:24px}aside,.panel{background:#1a1c22;border:1px solid #2c2e36;border-radius:17px;padding:22px}aside{width:352px;flex:none}.workspace{flex:1;min-width:0}.bar{justify-content:space-between}.tabs{background:#111318;border-radius:11px;padding:4px;gap:3px}.tabs button{flex:1;background:none;color:var(--muted);border:0;padding:10px 0}.tabs .active{color:var(--mint);background:#2a3535}label{display:block;margin:20px 0 9px}.row>*{flex:1;min-width:0}.primary{background:var(--mint);font-weight:600;color:#10261f;width:100%;font-size:16px;padding:14px;margin-top:20px}.primary:hover{background:#b1f8dd;color:#10261f}.chip{font-size:12px;padding:6px 9px;color:#c0c4d1}.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}h2{font-size:16px;margin:0;letter-spacing:.5px}.screen{position:relative;margin:18px 0;border-radius:11px;overflow:hidden;background:#0e0f13;aspect-ratio:16/9;display:grid;place-items:center}.screen img,video{position:absolute;width:100%;height:100%;object-fit:contain}.tag{position:absolute;top:15px;left:15px;background:#111421bb;padding:6px 10px;border-radius:6px;font-size:12px}.panel+.panel{margin-top:18px}article{border-top:1px solid var(--line);padding:15px 0 6px;margin-top:15px;display:block}article small{display:block;line-height:1.6;margin-top:5px}article button,article a{font-size:12px;padding:8px;flex:none}.end{margin-left:auto}#hint,#empty,#health{font-size:12px;line-height:1.7;color:var(--muted);margin-top:14px}#health{margin:0 0 0 auto;color:var(--mint)}#error{color:#ffaf91;line-height:1.6;margin-top:8px}#drop{width:100%;border:1px dashed #525867;background:#202329;color:#d2d6e2}.count{color:var(--mint);font:13px monospace}.logo{display:flex;align-items:center;gap:10px}.logo i{width:30px;height:27px;background:var(--mint);clip-path:polygon(0 0,39% 0,65% 50%,85% 0,100% 0,65% 100%,44% 100%)}[hidden]{display:none!important}
+@media(max-width:900px){section{flex-direction:column}aside,.workspace{width:100%}header small{display:none}header{gap:8px}main{margin:14px auto}.panel,aside{padding:15px}.bar{flex-wrap:wrap}#health{font-size:10px}}
+#transfer{margin-bottom:18px}#transfer progress{display:block;width:100%;height:6px;accent-color:var(--mint);margin-top:6px}#transfer .bar+div{margin-top:14px}#transfer small{font-variant-numeric:tabular-nums}
+/* 任务卡片：时间 / 进度 / 日志 */
+.ahead{display:flex;align-items:flex-start;gap:8px}.ajob{flex:1;min-width:0}.ttl{display:block;line-height:1.5;overflow-wrap:anywhere}.meta{color:var(--muted);font-size:12px;margin-top:5px}.acts{display:flex;gap:6px;flex:none;flex-wrap:wrap;justify-content:flex-end}
+.times{color:var(--muted);font-size:12px;display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:9px;font-variant-numeric:tabular-nums}.times b{color:#e3e6ee;font-weight:500}.times .el{color:var(--mint)}
+.pg{display:flex;align-items:center;gap:9px;margin-top:9px}.track{flex:1;height:6px;border-radius:99px;background:#262933;overflow:hidden;min-width:60px}.fill{height:100%;border-radius:99px;background:var(--mint);transition:width .7s linear;width:0}article[data-state=failed] .fill{background:#ff8f6b}article[data-state=queued] .fill{background:#7d869c}.pct{font:12px ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--mint);min-width:42px;text-align:right;flex:none}article[data-state=failed] .pct{color:#ff9d80}.stageLabel{font-size:12px;color:#c8ccd8;flex:none;max-width:46%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.steps{display:flex;flex-wrap:wrap;gap:4px;margin-top:7px}.steps i{font-style:normal;font-size:11px;color:#6f7482;padding:2px 7px;border-radius:6px;border:1px solid #2c2e36;line-height:1.5}.steps i.done{color:#9fb4ac;border-color:#33453f}.steps i.on{color:#10261f;background:var(--mint);border-color:var(--mint);font-weight:600}article[data-state=failed] .steps i.on{color:#2a130d;background:#ff9d80;border-color:#ff9d80}
+.lastlog{color:#8b91a0;font-size:12px;margin-top:8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lastlog b{color:#b9bfcc;font-weight:400}
+.logbox{margin-top:8px;background:#0c0d11;border:1px solid #262933;border-radius:9px;padding:9px 11px;max-height:210px;overflow:auto;font:12px/1.75 ui-monospace,SFMono-Regular,Menlo,monospace;color:#c3c8d4}
+.logrow{display:block;white-space:pre-wrap;overflow-wrap:anywhere;margin:0}.logrow time{color:#737a8b;margin-right:7px}.logrow .lv{display:inline-block;min-width:38px;text-align:center;margin-right:7px;font-size:11px;padding:0 4px;border-radius:4px;background:#23252c;color:#a1a5b1;line-height:1.6}.logrow .lv.success{color:#10261f;background:var(--mint)}.logrow .lv.error{color:#ffb39b;background:#3a2420}.logrow .lv.step{color:#95edcd;background:#1e2d2a}.logrow .lv.warn{color:#ffd38f;background:#332b1d}.logrow .lv.output{color:#aab6d6;background:#1e2433}.logbox .nolog{color:#737a8b}
+.logtoggle[aria-expanded=true]{border-color:var(--mint);color:var(--mint)}
+</style>
+<header><div class="logo"><i></i><b>映湾</b></div><small>本地视频工作台</small><div class="end" id="health">检测本机环境…</div><button class="chip" id="env">运行环境</button></header>
+<main><section><aside>
+<div class="tabs"><button class="active">图生视频</button><button>文生视频</button><button>绘制首帧</button></div>
+<label for="engine">生成引擎</label><select id="engine"><option value="ltx">LTX-Video 2B · ComfyUI</option><option value="wan">Wan 2.2 TI2V-5B · MLX</option></select><div id="flux" hidden><select id="imageEngine" aria-label="首帧引擎"><option value="mflux">MFLUX · Z-Image Turbo 4 bit</option><option value="zimage">ComfyUI · Z-Image Turbo 本地版</option></select><p id="fluxInfo" class="muted" style="line-height:1.7">MFLUX 是为 Apple 芯片 Mac 开发的开源绘图框架。它使用本机 GPU 和统一内存生成图片。先画出静态首帧，再选择视频模型添加动作。</p></div>
+<div id="source"><label>起始画面 · 按尺寸居中裁剪</label><input type="file" hidden id="file" accept="image/png,image/jpeg,image/webp"><button id="drop">＋　导入图片或拖放到这里</button></div>
+<div class="bar"><label for="prompt" id="title">镜头与动作</label><button class="chip" id="clear">清空</button></div>
+<textarea id="prompt" rows="4" maxlength="4000">镜头缓慢推向海边的灯塔，海面微微起伏，夕阳倒影随波光闪烁，远处的海鸟飞向天际。</textarea>
+<div class="chips" id="chips"><button class="chip">缓慢推进</button><button class="chip">固定机位</button><button class="chip">向右平移</button><button class="chip">自然眨眼</button></div>
+<div class="row"><div><label for="size">画面尺寸</label><select id="size"><option>512×288</option><option>288×512</option><option>640×384</option><option>384×640</option><option>512×512</option><option>768×512</option><option>512×768</option></select></div>
+<div id="duration"><label for="frames">时长 · 24 fps</label><select id="frames"><option value="25">约 1 秒 · 25 帧</option><option value="49" selected>约 2 秒 · 49 帧</option><option value="97">约 4 秒 · 97 帧</option></select></div></div>
+<label for="seed">随机种子</label><input id="seed" type="number" min="0" placeholder="留空随机生成">
+<div id="hint"></div><button id="submit" class="primary">✦　生成视频</button><div id="error" role="alert"></div>
+</aside>
+<div class="workspace"><div class="panel" id="transfer" hidden><div class="bar"><h2 id="sourceLabel">模型下载</h2><small id="speed"></small></div>
+<div><div class="bar"><span>MFLUX · Z-Image Turbo 4 bit</span><small id="mfluxInfo"></small></div><progress id="mfluxBar" aria-label="MFLUX 权重"></progress></div>
+<div><div class="bar"><span>Wan 2.2 · TI2V-5B 4 bit</span><small id="wanInfo"></small></div><progress id="wanBar" aria-label="Wan 权重"></progress></div></div><div class="panel"><div class="bar"><h2 id="caption">首帧预览</h2><small id="spec"></small></div>
+<div class="screen"><img src="scene.svg" alt="首帧" id="pic"><video controls loop hidden id="movie"></video><span class="tag" id="badge">示例首帧</span><small hidden id="placeholder">生成后在这里预览</small></div>
+<div class="bar"><small id="note">原创示例 · 暮色灯塔</small><div><button class="chip" id="reset">恢复示例</button> <button class="chip" id="use" hidden>用作首帧</button> <a class="chip" id="download" hidden download>下载作品 ↓</a></div></div></div>
+<div class="panel"><div class="bar"><h2>任务与作品　<span class="count" id="count">00</span></h2><small>本地保存 · 串行执行</small></div><div id="empty">生成的首帧和视频会保存在这里，可预览作品或复用参数。</div><div id="history"></div></div></div>
+</section></main>
+<script>
+const $=id=>document.getElementById(id), tabs=[...document.querySelectorAll('.tabs button')]
+let mode=0,src='scene.svg',name='原创示例 · 暮色灯塔',state={},old='',selected='',last='',drafts=[$('prompt').value,'黄昏的海岸，白色灯塔照亮海面，海鸟掠过，电影感远景。','暮色海岸，悬崖上的灯塔，粉色晚霞映在水面，电影插画，细腻光影。']
+function transfers(){
+ const d=state.downloads
+ $('transfer').hidden=!d||d.mflux.verified&&d.wan.verified
+ if(!d)return
+ $('sourceLabel').textContent=d.source==='ModelScope'?'魔搭 · 原始权重下载':'模型下载'
+ $('speed').textContent=d.mflux.fetched&&d.wan.fetched?'本地转换中':d.stale?'下载暂停 · 运行 bin/download-models.sh 续传':d.rate?(d.rate/1e6).toFixed(2)+' MB/s · 近期平均':'正在统计速度…'
+ for(const key of ['mflux','wan']){
+  const {bytes,total,verified}=d[key]
+  $(key+'Info').textContent=verified?'已就绪':d[key].fetched?'已下载 · 准备转换':bytes===total?'校验中':(bytes/1e9).toFixed(2)+' / '+(total/1e9).toFixed(2)+' GB · '+(100*bytes/total).toFixed(1)+'%'
+  $(key+'Bar').max=total;$(key+'Bar').value=bytes
+ }
+}
+function hints(){
+ cropPreview()
+ const wan=$('engine').value==='wan', ready=state.wan||{}
+ const local=$('imageEngine').value==='zimage'
+ $('fluxInfo').hidden=local
+ $('hint').textContent=mode===2&&local?(state.online?'8 步 · 使用已有 ComfyUI 权重，无需下载。':'请检查本地 ComfyUI 服务。'):mode===2?(state.mflux?'9 步 · 首次使用将下载约 5.9 GB 的 4 bit 权重。':'MFLUX 命令未就绪，可运行 bin/install-mflux.sh 或选择 ComfyUI 本地版。'):wan?(!ready.module?'MLX-Video 待安装，请运行「安装引擎.command」。':!ready.weights?'待准备 4 bit 模型，请运行「准备Wan.command」。':'24 步 · 单批次 · 首次需获取分词器。'):(state.online?'8 步 · LTXV 蒸馏版 · MP4':'ComfyUI 连接中，若长时间未就绪请检查 comfy.log。')
+ const key=mode===2?(local?null:'mflux'):(wan?'wan':null)
+ const file=key&&state.downloads?.[key]
+ if(file)$('hint').textContent=file.verified?(key==='wan'?'MLX-Video · 24 步 · 权重已校验':'MFLUX · 9 步 · 权重已校验'):file.fetched?'已下载，正在准备 4 bit 模型。':state.downloads.stale?'下载暂停，请运行 bin/download-models.sh 续传。':'正在下载并校验，完成后即可生成。'
+ $('spec').textContent=$('size').value+(mode===2?'  /  PNG':'  /  '+$('frames').value+' 帧  /  MP4')
+}
+function cropPreview(){
+ const img=$('pic'),[w,h]=$('size').value.split('×').map(Number)
+ img.style.width=img.style.height='100%';img.style.objectFit='contain'
+ if(!selected&&mode===0){
+   img.style.objectFit='cover'
+   if(w/h<16/9)img.style.width=(w/h*9/16*100)+'%'
+   else img.style.height=(h/w*16/9*100)+'%'
+ }
+}
+function show(result=''){
+ selected=result;cropPreview()
+ const vid=result.endsWith('.mp4'), blank=!result&&mode!==0
+ $('movie').pause();$('movie').hidden=!vid;$('pic').hidden=vid||blank;$('placeholder').hidden=!blank
+ if(vid)$('movie').src='data/'+result
+ else $('pic').src=result?'data/'+result:src
+ $('caption').textContent=result?'作品预览':mode===0?'首帧预览':'输出预览'
+ $('badge').hidden=!!result||blank;$('badge').textContent=src==='scene.svg'?'示例首帧':'当前首帧'
+ $('note').textContent=result?'已保存在本机 · data/':blank?'等待生成':name
+ $('download').hidden=!result;$('download').href='data/'+result;$('use').hidden=!result||vid
+ $('reset').hidden=mode!==0&&!result
+}
+function switchMode(i){
+ drafts[mode]=$('prompt').value;mode=i;$('prompt').value=drafts[i]
+ tabs.forEach((b,k)=>b.classList.toggle('active',k===i))
+ $('source').hidden=i!==0;$('engine').hidden=$('duration').hidden=$('chips').hidden=i===2;$('flux').hidden=i!==2
+ $('title').textContent=['镜头与动作','场景与动作','首帧描述'][i];$('submit').textContent='✦　'+(i===2?'绘制首帧':'生成视频')
+ $('error').textContent='';show();hints()
+}
+tabs.forEach((b,i)=>b.onclick=()=>switchMode(i))
+$('imageEngine').onchange=()=>{hints();$('error').textContent=''}
+$('use').onclick=()=>{src='data/'+selected;name='已生成首帧';switchMode(0)}
+$('reset').onclick=()=>{src='scene.svg';name='原创示例 · 暮色灯塔';switchMode(0)}
+$('engine').onchange=()=>{$('size').value='512×288';$('frames').value=$('engine').value==='wan'?'25':'49';hints()}
+$('size').onchange=$('frames').onchange=hints
+$('clear').onclick=()=>$('prompt').value=''
+$('chips').onclick=e=>{if(e.target.tagName==='BUTTON')$('prompt').value+=e.target.textContent+'。'}
+$('drop').onclick=()=>$('file').click()
+function upload(f){
+ if(!f||!['image/jpeg','image/png','image/webp'].includes(f.type))return $('error').textContent='请选择 PNG、JPEG 或 WebP'
+ src=URL.createObjectURL(f);name=f.name;switchMode(0)
+}
+$('file').onchange=e=>upload(e.target.files[0])
+$('drop').ondragover=e=>e.preventDefault()
+$('drop').ondrop=e=>{e.preventDefault();upload(e.dataTransfer.files[0])}
+async function frame(w,h){
+ const img=new Image();img.src=src;await img.decode()
+ const c=document.createElement('canvas');c.width=w;c.height=h
+ const k=Math.max(w/img.width,h/img.height),a=k*img.width,b=k*img.height
+ c.getContext('2d').drawImage(img,(w-a)/2,(h-b)/2,a,b);return c.toDataURL()
+}
+$('submit').onclick=async()=>{
+ $('submit').disabled=true;$('error').textContent=''
+ try{
+ const [w,h]=$('size').value.split('×').map(Number),prompt=$('prompt').value.trim()
+ if(mode===2&&$('imageEngine').value==='mflux'&&state.mflux&&!state.downloads?.mflux&&!localStorage.mfluxAcknowledged){if(!confirm('首次使用 MFLUX 将从 Hugging Face 下载约 5.9 GB 的 Z-Image Turbo 4 bit 权重。继续吗？'))return;localStorage.mfluxAcknowledged='1'}
+ if(!prompt)throw Error('请先填写描述')
+ const body={kind:mode===2?'image':'video',engine:mode===2?$('imageEngine').value:$('engine').value,prompt,w,h,frames:+$('frames').value,seed:$('seed').value===''?Math.floor(Math.random()*2147483647):+$('seed').value,frame:mode===0?await frame(w,h):null}
+ const j=await (await fetch('/submit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})).json()
+ if(j.error)throw Error(j.error)
+ last=j.id;await refresh()
+ }catch(e){$('error').textContent=e.message}finally{$('submit').disabled=false}
+}
+function reuse(j){
+ if(j.kind==='image')$('imageEngine').value=j.engine
+ $('engine').value=j.engine==='wan'?'wan':'ltx';$('size').value=j.w+'×'+j.h;$('frames').value=j.frames;$('seed').value=j.seed
+ if(j.frame){src='data/'+j.frame;name='历史首帧'}
+ switchMode(j.kind==='image'?2:j.frame?0:1);$('prompt').value=j.prompt
+}
+const openLogs=new Set(),autoOpened=new Set(),logScroll=new Map()
+let timer=null
+const pad2=n=>String(n).padStart(2,'0')
+function fmtTime(ms){
+ if(ms==null||!Number.isFinite(ms))return '—'
+ const d=new Date(ms),now=new Date(),hm=pad2(d.getHours())+':'+pad2(d.getMinutes())+':'+pad2(d.getSeconds())
+ if(d.toDateString()===now.toDateString())return hm
+ if(d.getFullYear()===now.getFullYear())return pad2(d.getMonth()+1)+'-'+pad2(d.getDate())+' '+hm
+ return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate())+' '+hm
+}
+function fmtDur(ms){
+ if(ms==null||!Number.isFinite(ms)||ms<0)return '—'
+ const s=Math.max(0,Math.round(ms/1000))
+ if(s<60)return s+' 秒'
+ const m=Math.floor(s/60),r=s%60
+ if(m<60)return m+' 分 '+pad2(r)+' 秒'
+ return Math.floor(m/60)+' 小时 '+pad2(m%60)+' 分'
+}
+const LEVEL={info:'信息',step:'步骤',success:'完成',warn:'警告',error:'错误',output:'输出'}
+const ENGINE_NAME={mflux:'MFLUX · Z-Image',wan:'Wan 2.2 · MLX',zimage:'Z-Image · ComfyUI',ltx:'LTX-Video · ComfyUI'}
+function jobCard(j){
+ const a=document.createElement('article');a.dataset.state=j.state||''
+ const logs=Array.isArray(j.logs)?j.logs:[]
+ const head=document.createElement('div');head.className='ahead'
+ const info=document.createElement('div');info.className='ajob'
+ const ttl=document.createElement('span');ttl.className='ttl';ttl.textContent=(j.prompt||'').slice(0,44)||'（无描述）';ttl.title=j.prompt||''
+ const meta=document.createElement('small');meta.className='meta'
+ meta.textContent=(ENGINE_NAME[j.engine]||String(j.engine||'').toUpperCase())+' · '+j.w+'×'+j.h+' · '+(j.kind==='video'?j.frames+' 帧 · MP4':'PNG')+' · '+(j.status||'—')
+ info.append(ttl,meta)
+ const acts=document.createElement('div');acts.className='acts'
+ const toggle=document.createElement('button');toggle.type='button';toggle.className='logtoggle'
+ toggle.textContent='日志 '+logs.length;toggle.setAttribute('aria-expanded',openLogs.has(j.id)?'true':'false')
+ toggle.onclick=()=>{openLogs.has(j.id)?openLogs.delete(j.id):openLogs.add(j.id);renderHistory(state.jobs||[],true)}
+ acts.append(toggle)
+ const reuseBtn=document.createElement('button');reuseBtn.textContent='复用参数';reuseBtn.onclick=()=>reuse(j);acts.append(reuseBtn)
+ if(j.result){
+  const b=document.createElement('button');b.textContent='预览'
+  b.onclick=()=>{show(j.result);$('spec').textContent=j.w+'×'+j.h+(j.kind==='video'?' / '+j.frames+' 帧 / MP4':' / PNG')}
+  acts.append(b);if(j.id===last){b.onclick();last=''}
+ }
+ head.append(info,acts)
+ // 时间行
+ const times=document.createElement('div');times.className='times'
+ const add=(label,val,cls)=>{const s=document.createElement('span');if(cls)s.className=cls;const l=document.createElement('span');l.textContent=label+' ';const b=document.createElement('b');b.textContent=val;s.append(l,b);times.append(s)}
+ add('开始',fmtTime(j.startedAt))
+ add('完成',j.finishedAt?fmtTime(j.finishedAt):(j.state==='running'?'进行中':j.state==='queued'?'等待开始':'—'))
+ if(j.finishedAt&&j.startedAt)add('耗时',fmtDur(j.finishedAt-j.startedAt),'el')
+ else if(j.state==='running'&&j.startedAt)add('已运行',fmtDur(j.elapsedMs),'el')
+ else add('耗时','—')
+ // 进度条
+ const pct=Math.max(0,Math.min(100,Number(j.progress)||0))
+ const pg=document.createElement('div');pg.className='pg'
+ const track=document.createElement('div');track.className='track';track.setAttribute('role','progressbar');track.setAttribute('aria-valuemin','0');track.setAttribute('aria-valuemax','100');track.setAttribute('aria-valuenow',String(pct))
+ const fill=document.createElement('div');fill.className='fill';fill.style.width=pct+'%';track.append(fill)
+ const pctEl=document.createElement('span');pctEl.className='pct';pctEl.textContent=(pct>=100?100:Math.round(pct))+'%'
+ const stEl=document.createElement('span');stEl.className='stageLabel'
+ stEl.textContent=(j.stage||'')+(j.state==='queued'&&j.queuePosition?' · 队列第 '+j.queuePosition+' 位':'')
+ pg.append(track,pctEl,stEl)
+ // 阶段步骤
+ const steps=document.createElement('div');steps.className='steps'
+ const idx=Number(j.stageIndex)||0
+ ;(j.stages||[]).forEach((s,i)=>{const el=document.createElement('i');el.textContent=s;if(j.state!=='failed'&&i<idx)el.className='done';if(i===idx&&!(j.state==='done'&&i<(j.stages||[]).length-1))el.className='on';steps.append(el)})
+ // 最新日志摘要
+ const lastLog=document.createElement('small');lastLog.className='lastlog'
+ if(logs.length){const e=[...logs].reverse().find(x=>!String(x.msg||'').startsWith('历史任务：'))||logs[logs.length-1];const b=document.createElement('b');b.textContent=fmtTime(e.t)+' · '+e.msg;lastLog.append('最新日志　',b)}else lastLog.textContent='最新日志　暂无生成日志记录'
+ a.append(head,times,pg,steps,lastLog)
+ // 日志面板
+ if(openLogs.has(j.id)){
+  const box=document.createElement('div');box.className='logbox';box.dataset.id=j.id;box.setAttribute('role','log')
+  if(!logs.length){const em=document.createElement('div');em.className='nolog';em.textContent='暂无日志记录（历史任务无日志数据）';box.append(em)}
+  else for(const e of logs){
+   const row=document.createElement('div');row.className='logrow'
+   const t=document.createElement('time');t.textContent=fmtTime(e.t);if(e.t)t.title=new Date(e.t).toLocaleString()
+   const lv=document.createElement('span');lv.className='lv '+(e.level||'info');lv.textContent=LEVEL[e.level]||e.level||'信息'
+   const msg=document.createElement('span');msg.textContent=e.msg
+   row.append(t,lv,msg);box.append(row)
+  }
+  a.append(box)
+ }
+ return a
+}
+function renderHistory(jobs,force){
+ const key=JSON.stringify(jobs)
+ $('count').textContent=String(jobs.length).padStart(2,'0');$('empty').hidden=jobs.length>0
+ if(key===old&&!force)return;old=key
+ const history=$('history')
+ for(const el of history.querySelectorAll('.logbox')){logScroll.set(el.dataset.id,{top:el.scrollTop,stick:el.scrollHeight-el.scrollTop-el.clientHeight<24})}
+ history.replaceChildren()
+ for(const j of jobs){
+  if(j.state==='running'&&!autoOpened.has(j.id)){autoOpened.add(j.id);openLogs.add(j.id)}
+  history.append(jobCard(j))
+ }
+ for(const el of history.querySelectorAll('.logbox')){
+  const s=logScroll.get(el.dataset.id)
+  if(!s||s.stick)el.scrollTop=el.scrollHeight;else el.scrollTop=s.top
+ }
+}
+async function refresh(){
+ try{state=await (await fetch('/state')).json()}catch{$('health').textContent='工作台连接中断';timer=setTimeout(refresh,3500);return}
+ $('health').textContent='●  本机运行　M4 Pro  /  24 GB';transfers();hints()
+ const jobs=state.jobs||[]
+ renderHistory(jobs)
+ clearTimeout(timer)
+ timer=setTimeout(refresh,jobs.some(j=>j.state==='running'||j.state==='queued')?1200:3500)
+}
+$('env').onclick=()=>alert(['MFLUX CLI  '+(state.mflux?'已安装':'待安装'),'MLX-Video  '+(state.wan?.module?'已安装':'待安装'),'MFLUX 权重  '+($('mfluxInfo').textContent||'待检测'),'Wan 5B 4 bit  '+($('wanInfo').textContent||(state.wan?.weights?'已检测到文件':'待准备')),'ComfyUI  '+state.api+'  '+(state.online?'在线':'离线'),'LTXV 本地组件  '+state.models+'/3','首帧将按目标尺寸居中裁剪。'].join('\n'))
+refresh()
+</script></html>
